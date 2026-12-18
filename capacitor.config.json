@@ -1,0 +1,22 @@
+{
+  "appId": "com.aakarshjain.vital",
+  "appName": "vital",
+  "webDir": "www",
+  "backgroundColor": "#8B0000",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Looking for your ring\u2026",
+        "cancel": "Cancel",
+        "availableDevices": "Choose your ring",
+        "noDeviceFound": "No ring found. Make sure it's charged and close by."
+      }
+    }
+  }
+}

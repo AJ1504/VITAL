@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>vital ○</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="native/shim.js"></script>
 <style>
 /* ══ THEMES ══ */
 :root{
@@ -414,6 +415,27 @@ input,textarea,select{background-color:transparent;caret-color:var(--hi);}
   body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
   #app{border-radius:40px;box-shadow:0 40px 120px rgba(0,0,0,0.85);}
 }
+
+/* ══ STORE BUILD: consent, legal, native ══ */
+html.native .coach-only{display:none!important;}
+.native-only{display:none;} html.native .native-only{display:block;}
+#consent{position:fixed;inset:0;z-index:100000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow-y:auto;}
+#consent.show{display:flex;}
+#consent-card{max-width:420px;width:100%;color:var(--text);font-family:'Space Grotesk',sans-serif;}
+.consent-logo{font-size:30px;font-weight:700;letter-spacing:-0.02em;margin-bottom:14px;}
+.consent-title{font-size:18px;font-weight:700;margin-bottom:12px;}
+.consent-list{margin:0 0 16px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--text);}
+.consent-list li{margin-bottom:10px;}
+.consent-check{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.45;margin-bottom:12px;color:var(--text);}
+.consent-check input{margin-top:2px;width:18px;height:18px;flex-shrink:0;accent-color:var(--hi2);}
+.consent-check a{color:var(--hi);}
+#consent-btn{width:100%;margin-top:6px;background:var(--hi2);color:var(--bg);border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;}
+#consent-btn:disabled{opacity:0.35;cursor:default;}
+#legal-view{position:fixed;inset:0;z-index:100001;background:#fff;display:none;flex-direction:column;}
+#legal-view.show{display:flex;}
+#legal-bar{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid #eee;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#222;}
+#legal-bar button{background:none;border:none;font-size:18px;cursor:pointer;color:#222;padding:4px 8px;}
+#legal-frame{flex:1;border:0;width:100%;}
 </style>
 </head>
 <body>
@@ -752,8 +774,8 @@ input,textarea,select{background-color:transparent;caret-color:var(--hi);}
       </div>
 
       <!-- AI COACH -->
-      <div class="sdiv" style="margin:4px 0 2px;">AI COACH</div>
-      <div class="card2" id="apikey-card">
+      <div class="sdiv coach-only" style="margin:4px 0 2px;">AI COACH</div>
+      <div class="card2 coach-only" id="apikey-card">
         <div class="clbl" style="margin-bottom:6px;">ANTHROPIC API KEY</div>
         <div class="ab" style="margin-bottom:8px;font-size:9px;">Stored only on this device (localStorage). Used to call Claude for personalized coaching on your live data.</div>
         <div style="display:flex;gap:6px;">
@@ -762,7 +784,7 @@ input,textarea,select{background-color:transparent;caret-color:var(--hi);}
         </div>
         <div id="apikey-status" style="font-size:8px;color:var(--lo);font-family:'Space Mono',monospace;margin-top:6px;"></div>
       </div>
-      <div class="card" id="coach-card">
+      <div class="card coach-only" id="coach-card">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <div style="width:30px;height:30px;border-radius:50%;background:var(--hi);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">◉</div>
           <div>
@@ -825,6 +847,43 @@ input,textarea,select{background-color:transparent;caret-color:var(--hi);}
       <button class="set-btn" onclick="closeSettings();connectRing();">Connect / pair a ring</button>
       <div id="settings-ring-status" style="font-size:9px;color:var(--lo);font-family:'Space Mono',monospace;margin-top:6px;"></div>
     </div>
+
+    <div class="set-group">
+      <div class="set-label">YOUR DATA</div>
+      <div class="native-only" style="font-size:9px;color:var(--lo);font-family:'Space Mono',monospace;margin-bottom:8px;line-height:1.5;">Everything vital records stays on this phone. Nothing is uploaded, sold or shared.</div>
+      <button class="set-btn" onclick="vitalExportData()">Export my data (JSON)</button>
+      <button class="set-btn" onclick="vitalDeleteAllData()" style="color:#ff8a8a;">Delete all data</button>
+    </div>
+
+    <div class="set-group">
+      <div class="set-label">LEGAL</div>
+      <button class="set-btn" onclick="openLegal('privacy')">Privacy Policy</button>
+      <button class="set-btn" onclick="openLegal('terms')">Terms of Use</button>
+      <button class="set-btn" onclick="openLegal('disclaimer')">Health Disclaimer</button>
+      <div style="font-size:8px;color:var(--lo);font-family:'Space Mono',monospace;margin-top:8px;">vital is a wellness app, not a medical device.</div>
+    </div>
+  </div>
+</div>
+
+<!-- LEGAL VIEWER -->
+<div id="legal-view" aria-modal="true" role="dialog">
+  <div id="legal-bar"><button onclick="closeLegal()" aria-label="Close">✕</button><span id="legal-title"></span></div>
+  <iframe id="legal-frame" title="Legal document"></iframe>
+</div>
+
+<!-- FIRST-RUN CONSENT (required before use) -->
+<div id="consent">
+  <div id="consent-card">
+    <div class="consent-logo">vital<span class="ob-o"></span></div>
+    <div class="consent-title">Before you start</div>
+    <ul class="consent-list">
+      <li><b>Not a medical device.</b> vital shows wellness estimates from your ring. It does not diagnose, treat or prevent any condition. Don't use it for medical decisions. In an emergency, call 911 or your local emergency number.</li>
+      <li><b>Your data stays on this phone.</b> Readings and your profile are stored only on this device. We don't run servers, accounts, ads or tracking.</li>
+      <li><b>Bluetooth</b> is used only to connect to your ring.</li>
+    </ul>
+    <label class="consent-check"><input type="checkbox" id="consent-age"><span>I am 13 or older (under 18: I have a parent or guardian's permission).</span></label>
+    <label class="consent-check"><input type="checkbox" id="consent-terms"><span>I agree to the <a href="#" onclick="openLegal('terms');return false;">Terms of Use</a> and have read the <a href="#" onclick="openLegal('privacy');return false;">Privacy Policy</a> and <a href="#" onclick="openLegal('disclaimer');return false;">Health Disclaimer</a>.</span></label>
+    <button id="consent-btn" disabled onclick="acceptConsent()">Continue</button>
   </div>
 </div>
 
@@ -1030,6 +1089,7 @@ function dayKey(ts){
 }
 
 function saveToStorage(){
+  if(window.__vitalWiping) return;
   try {
     pruneHistory();
     const payload = {
@@ -2367,6 +2427,7 @@ function addCoachMsg(text, who){
   return div;
 }
 async function coachAsk(preset){
+  if(window.VITAL_NATIVE) return; // disabled in store build: no off-device data
   const input = document.getElementById('coach-input');
   const q = preset || (input.value||'').trim();
   if(!q) return;
@@ -2691,7 +2752,7 @@ function organCompare(key, userVal, userPct){
 const ORGANS={
   brain:{icon:'🧠',name:'Brain · HRV',metricKey:'brain',scoreLbl:'AUTONOMIC READINESS',rangeLbl:'HRV vs. POPULATION',rangeLabels:['Poor','Below avg','Average','Good','Optimal'],ringSource:'OPTICAL HRV — ESTIMATED FROM PPG PULSE',why:'HRV (Heart Rate Variability) is the variation in time between heartbeats — a strong indicator of nervous-system recovery and stress resilience. Higher HRV means your body adapts quickly. Your ring does not read raw R-R intervals, so this HRV is estimated from beat-to-beat variance in the optical pulse. Elite athletes often show 60-100ms; average adults 20-50ms.',tips:['Prioritize 7-9 hrs of sleep — HRV recovers most during deep sleep.','Slow nasal breathing before bed raises HRV within days.','Reduce alcohol — even one drink can suppress overnight HRV 10-15%.','Cold exposure after training boosts parasympathetic tone.'],sbs:['sb-brain']},
   heart:{icon:'🫀',name:'Heart · Resting HR',metricKey:'heart',scoreLbl:'CARDIAC EFFICIENCY',rangeLbl:'RESTING HR vs. POPULATION',rangeLabels:['High','Avg sedentary','Average','Fit','Elite'],ringSource:'OPTICAL PULSE (PPG) — DIRECT MEASUREMENT',why:'Resting heart rate reflects cardiac efficiency — a lower RHR means your heart moves more blood per beat. Your ring measures pulse directly via optical PPG. Elite athletes often sit at 40-55 bpm; average adults 60-80 bpm. A resting HR that climbs several bpm over a few days can flag fatigue, stress, or illness.',tips:['Zone-2 cardio 3x/week builds cardiac stroke volume.','Daily movement lowers RHR faster than sporadic hard sessions.','Watch for a 5+ bpm rise over 3 days — a fatigue/illness signal.','Magnesium before sleep supports steady heart rhythm.'],sbs:['sb-heart']},
-  lungs:{icon:'🫁',name:'Lungs · SpO₂',metricKey:'lungs',scoreLbl:'BLOOD OXYGEN',rangeLbl:'SpO₂ vs. POPULATION',rangeLabels:['Critical','Concerning','Low normal','Normal','Optimal'],ringSource:'RED/IR SpO₂ SENSOR — DIRECT MEASUREMENT',why:'SpO₂ is the percentage of hemoglobin carrying oxygen, measured directly by your ring using red and infrared light — the same principle as a hospital pulse oximeter. 95-100% is normal; 90-94% is low; under 90% warrants attention. Overnight dips can relate to breathing disruractions.',tips:['Nasal breathing during exercise maintains O₂ better than mouth breathing.','Diaphragmatic breathing can improve usable lung volume.','If you see overnight dips, try not sleeping flat on your back.','Consistent readings under 94% awake are worth discussing with a doctor.'],sbs:['sb-o2']},
+  lungs:{icon:'🫁',name:'Lungs · SpO₂',metricKey:'lungs',scoreLbl:'BLOOD OXYGEN',rangeLbl:'SpO₂ vs. POPULATION',rangeLabels:['Very low','Low','Below typical','Typical','High'],ringSource:'RED/IR SpO₂ SENSOR — DIRECT MEASUREMENT',why:'SpO₂ is the percentage of hemoglobin carrying oxygen, estimated by your ring using red and infrared light. Consumer rings are less accurate than medical pulse oximeters, so treat this as a wellness trend, not a medical reading. Typical resting values are about 95-100%. If you have symptoms or concerns, talk to a doctor.',tips:['Nasal breathing during exercise maintains O₂ better than mouth breathing.','Diaphragmatic breathing can improve usable lung volume.','If you see overnight dips, try not sleeping flat on your back.','Consistent readings under 94% awake are worth discussing with a doctor.'],sbs:['sb-o2']},
   vascular:{icon:'🩸',name:'Vascular · VRI',metricKey:'vascular',scoreLbl:'VASCULAR RECOVERY INDEX',rangeLbl:'VRI vs. POPULATION',rangeLabels:['Suppressed','Below avg','Moderate','Strong','Optimal'],ringSource:'COMPUTED — HRV + RESTING HR + SpO₂',why:'The Vascular Recovery Index blends three real ring signals — HRV, resting heart rate and SpO₂ — into a single view of how well your circulatory system is recovering. It is a composite index (not a clinical measurement), useful for tracking your own trend day to day. Higher means your cardiovascular system is well-adapted and bouncing back efficiently.',tips:['Consistent aerobic training raises this index over weeks.','Hydration and sleep are the fastest levers.','Alcohol and poor sleep visibly drop VRI the next morning.','Track the trend, not one reading — direction matters most.'],sbs:['sb-vascular']},
   autonomic:{icon:'⚡',name:'Autonomic · Stress',metricKey:'autonomic',scoreLbl:'NERVOUS-SYSTEM LOAD',rangeLbl:'STRESS LOAD vs. POPULATION',rangeLabels:['Very calm','Calm','Moderate','Elevated','High'],ringSource:'COMPUTED — INVERSE OF HRV',why:'Your autonomic (stress) load is derived from HRV: when HRV drops, sympathetic "fight-or-flight" activity is usually dominant, so estimated stress rises. This is a proxy for nervous-system balance, not a cortisol measurement. Lower is calmer. Use it to spot when to back off intensity or prioritize recovery.',tips:['Box breathing (4-4-4-4) lowers acute stress load quickly.','Short walks outdoors shift you toward parasympathetic tone.','Caffeine late in the day keeps stress load elevated overnight.','Consistent sleep-wake times steady your autonomic balance.'],sbs:['sb-autonomic']},
   metabolic:{icon:'🔥',name:'Metabolic · Respiration',metricKey:'metabolic',scoreLbl:'METABOLIC RHYTHM',rangeLbl:'RESP RATE vs. POPULATION',rangeLabels:['Very low','Low','Ideal','Elevated','High'],ringSource:'COMPUTED — DERIVED FROM HRV/PULSE',why:'Respiratory rate is estimated from your pulse and HRV pattern. A calm, efficient resting rate of about 12-16 breaths per minute usually indicates good recovery and metabolic balance. Sustained higher rates can accompany stress, poor sleep, or illness. Combined with resting HR, it gives a window into your resting energy state.',tips:['Nasal, diaphragmatic breathing lowers resting respiratory rate over time.','A rising resting rate with a rising HR often precedes illness.','Consistent sleep improves resting breathing efficiency.','Slow breathing drills (6 breaths/min) train a calmer baseline.'],sbs:['sb-metabolic']},
@@ -2859,7 +2920,51 @@ function toggleCam(btn){
 /* ═══════════════════════════════════════════════════════════
    INIT
 ═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   STORE BUILD — consent gate, legal docs, data controls
+═══════════════════════════════════════════════════════════ */
+const CONSENT_KEY = 'vital_legal_consent';   // bump version when terms change
+const CONSENT_VERSION = '2026-12-18';
+function checkConsent(){
+  if(!window.VITAL_NATIVE) return;   // consent gate is for the store app
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch(e){}
+  if(c && c.version === CONSENT_VERSION) return;
+  const el = document.getElementById('consent');
+  el.classList.add('show');
+  const a = document.getElementById('consent-age'), t = document.getElementById('consent-terms');
+  const btn = document.getElementById('consent-btn');
+  const upd = ()=>{ btn.disabled = !(a.checked && t.checked); };
+  a.onchange = upd; t.onchange = upd;
+}
+function acceptConsent(){
+  try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ version: CONSENT_VERSION, acceptedAt: new Date().toISOString() })); } catch(e){}
+  document.getElementById('consent').classList.remove('show');
+}
+const LEGAL_DOCS = { privacy:['Privacy Policy','legal/privacy.html'], terms:['Terms of Use','legal/terms.html'], disclaimer:['Health Disclaimer','legal/disclaimer.html'] };
+function openLegal(which){
+  const d = LEGAL_DOCS[which]; if(!d) return;
+  document.getElementById('legal-title').textContent = d[0];
+  document.getElementById('legal-frame').src = d[1];
+  document.getElementById('legal-view').classList.add('show');
+}
+function closeLegal(){ document.getElementById('legal-view').classList.remove('show'); }
+async function vitalExportData(){
+  try { await window.VitalNative.exportData(); }
+  catch(e){ alert('Export failed: ' + (e && e.message ? e.message : e)); }
+}
+async function vitalDeleteAllData(){
+  if(!confirm('Delete all vital data on this phone? This erases your readings, history, rings and profile. It cannot be undone.')) return;
+  try { clearInterval(_saveInterval); } catch(e){}
+  window.removeEventListener('beforeunload', saveToStorage);
+  window.removeEventListener('pagehide', saveToStorage);
+  window.__vitalWiping = true;
+  try { await window.VitalNative.deleteAllData(); } catch(e){ try { localStorage.clear(); } catch(_){} }
+  location.reload();
+}
+
 window.addEventListener('DOMContentLoaded', ()=>{
+  checkConsent();
   // Apply saved text size immediately (affects intro + onboarding too)
   applyFontSize(getFontSize());
 
@@ -2895,7 +3000,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
 
   // Poll the cloud relay (QRing → Health → Shortcut → Netlify) so
   // real vitals show up even without a working BLE connection.
-  startCloudPolling();
+  if(!window.VITAL_NATIVE) startCloudPolling();   // native build: on-device only, no cloud
 
   // P1 interactions
   const p1 = document.getElementById('p1');

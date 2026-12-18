@@ -1,0 +1,47 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [store-release, main]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - name: Build web bundle (fails if legal pages still have placeholders on release)
+        run: npm run build -- ${{ env.HAS_KEYSTORE == 'true' && '--release' || '' }}
+      - run: npx cap sync android
+
+      - name: Debug APK (install on any phone for testing)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: vital-debug-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+
+      - name: Signed release bundle for Google Play
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: android
+        env:
+          VITAL_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          VITAL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VITAL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VITAL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VITAL_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$VITAL_KEYSTORE_PATH"
+          ./gradlew --no-daemon bundleRelease
+          rm -f "$VITAL_KEYSTORE_PATH"
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEYSTORE == 'true'
+        with: { name: vital-release-aab, path: android/app/build/outputs/bundle/release/app-release.aab }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">vital</string>
+    <string name="title_activity_main">vital</string>
+    <string name="package_name">com.aakarshjain.vital</string>
+    <string name="custom_url_scheme">com.aakarshjain.vital</string>
+</resources>
